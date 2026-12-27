@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новогодняя викторина</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #fff;
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+    }
+    h1 { text-align: center; color: #ffcc00; }
+    .question { font-size: 18px; margin-bottom: 10px; }
+    button.option {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      background: #21262d;
+      color: #fff;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+    }
+    button.option:hover { background: #30363d; }
+    button.option.correct { background: #1f6feb; border-color: #1f6feb; }
+    button.option.wrong { background: #da3633; border-color: #da3633; }
+    .result { text-align: center; margin-top: 20px; }
+    .video-wrapper { margin-top: 20px; }
+    video { width: 100%; border-radius: 8px; }
+    #restart { margin-top: 15px; padding: 10px 20px; background: #238636; border: none; color: white; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h1>🎄 Новогодняя викторина 🎄</h1>
+
+  <div id="quiz-container"></div>
+
+  <div id="result-container" style="display: none;" class="result">
+    <h2 id="result-text"></h2>
+    <div class="video-wrapper" id="video-wrapper" style="display: none;">
+      <video id="final-video" controls>
+        <source src="lv_7210790639942782210_20261226150510.mp4" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+      </video>
+    </div>
+    <button id="restart">Пройти ещё раз</button>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "При каком правителе на Руси Новый год впервые стали отмечать 1 сентября?", options: ["При Иване Грозном", "При Петре I", "При Иване III", "При Екатерине II"], correct: 2 },
+      { q: "До указа Петра I Новый год на Руси чаще всего праздновали:", options: ["1 марта", "1 сентября", "1 января", "25 декабря"], correct: 0 },
+      { q: "Как называется традиционное французское новогоднее угощение в виде полена?", options: ["Буш-де-Ноэль", "Галетт-де-руа", "Клиньон", "Панеттоне"], correct: 0 },
+      { q: "В какой стране на Новый год выбрасывают старую мебель из окна?", options: ["Италия", "Испания", "Греция", "Португалия"], correct: 0 },
+      { q: "Какой химический элемент входит в состав бенгальских огней и придаёт им характерный цвет?", options: ["Железо", "Стронций", "Медь", "Калий"], correct: 1 },
+      { q: "Какое из этих блюд НЕ является традиционным новогодним угощением в Японии?", options: ["Моти", "Тосикоси-соба", "О-сэти-рёри", "Павлова"], correct: 3 },
+      { q: "Что означает число 12 в новогодней традиции курантов?", options: ["Число месяцев в году", "Число апостолов", "Число часов в половине суток", "Число ударов сердца"], correct: 0 },
+      { q: "Кто из этих персонажей НЕ является новогодним/рождественским дарителем подарков?", options: ["Синтерклаас", "Йоулупукки", "Бефана", "Купидон"], correct: 3 },
+      { q: "Какой астрономический объект традиционно связывают с Вифлеемской звездой?", options: ["Комета Галлея", "Сверхновая 1054 года", "Полярная звезда", "Сириус"], correct: 1 },
+      { q: "В какой стране существует традиция на Новый год разбивать тарелку о дверь соседа?", options: ["Дания", "Швеция", "Норвегия", "Финляндия"], correct: 0 },
+      { q: "Какое дерево традиционно используется для новогодней ёлки в России чаще всего?", options: ["Пихта", "Ель обыкновенная", "Сосна", "Кедр"], correct: 1 },
+      { q: "Что символизирует мандарин на новогоднем столе в России?", options: ["Богатство", "Солнце и достаток", "Долголетие", "Удачу в любви"], correct: 1 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    const container = document.getElementById("quiz-container");
+    const resultContainer = document.getElementById("result-container");
+    const resultText = document.getElementById("result-text");
+    const videoWrapper = document.getElementById("video-wrapper");
+    const finalVideo = document.getElementById("final-video");
+
+    function showQuestion() {
+      container.innerHTML = "";
+      const item = questions[current];
+      const qDiv = document.createElement("div");
+      qDiv.className = "question";
+      qDiv.textContent = `Вопрос ${current + 1}/${questions.length}: ${item.q}`;
+      container.appendChild(qDiv);
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = `${idx + 1}. ${opt}`;
+        btn.onclick = () => {
+          if (idx === item.correct) {
+            btn.classList.add("correct");
+            score++;
+          } else {
+            btn.classList.add("wrong");
+          }
+          setTimeout(() => {
+            current++;
+            if (current < questions.length) {
+              showQuestion();
+            } else {
+              showResult();
+            }
+          }, 600);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      container.style.display = "none";
+      resultContainer.style.display = "block";
+      resultText.textContent = `Ваш результат: ${score} из ${questions.length}`;
+      videoWrapper.style.display = "block";
+      finalVideo.play().catch(() => {}); // автозапуск может быть заблокирован, тогда просто появится плеер
+    }
+
+    document.getElementById("restart").onclick = () => {
+      current = 0;
+      score = 0;
+      resultContainer.style.display = "none";
+      container.style.display = "block";
+      videoWrapper.style.display = "none";
+      finalVideo.pause();
+      finalVideo.currentTime = 0;
+      showQuestion();
+    };
+
+    showQuestion();
+  </script>
+</body>
+</html>
